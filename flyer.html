@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Safehouse flyers</title>
+<style>
+  html, body { margin: 0; background: #0B0A10; color: #fff; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+  .logo { width: 64px; height: 64px; border-radius: 50%; }
+  .spin { width: 36px; height: 36px; margin: 28px auto 16px; border: 3px solid #2a2733; border-top-color: #A59DBB; border-radius: 50%; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  p { color: #B8B3C7; font-size: 15px; line-height: 1.5; }
+  a { color: #A59DBB; }
+</style>
+</head>
+<body>
+<div class="wrap" id="msg">
+  <img class="logo" src="station-logo-cast.png" alt="Safehouse Radio">
+  <div class="spin"></div>
+  <p>One moment&hellip;</p>
+</div>
+<script>
+// Safehouse Radio flyer approvals.
+// The Approve / Deny buttons in the admin email open this page. It asks the
+// "Flyer approvals" script (inside the Event flyers sheet) to do the job and
+// shows its answer. Asking from here means it works even when the phone is
+// signed in to more than one Google account.
+(function () {
+  var SCRIPT = 'https://script.google.com/macros/s/AKfycbwE1t3-5d_m_2WUN4ARb3KoreB-GzGvuLuskfsGwWcJuYe_eYtDt-uI-z3rBOV6vuW_/exec';
+  var q = location.search ? location.search.slice(1) : '';
+  if (!/(^|&)k=/.test(q)) {
+    document.getElementById('msg').innerHTML = '<img class="logo" src="station-logo-cast.png" alt="Safehouse Radio"><p>This page is opened from a flyer email.</p>';
+    return;
+  }
+  fetch(SCRIPT + '?' + q + '&api=1', { credentials: 'omit', cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      if (html.indexOf('<') < 0) throw new Error('bad');
+      document.open(); document.write(html); document.close();
+    })
+    .catch(function () {
+      document.getElementById('msg').innerHTML =
+        '<img class="logo" src="station-logo-cast.png" alt="Safehouse Radio">' +
+        '<p>Couldn\u2019t reach the flyer system just now. Check your signal and tap the button in the email again.</p>' +
+        '<p><a href="' + SCRIPT + '?' + q + '">Or try the backup link</a></p>';
+    });
+})();
+</script>
+</body>
+</html>
